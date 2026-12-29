@@ -1,45 +1,124 @@
-// FRONT FASCIA: kidney grilles, mesh intake, air curtains, splitter, LED headlights, hood roundel
-// remove the placeholder boxes that car.js puts on the nose
-car.children.filter(o=>o.position.x>2.4&&o.geometry&&o.geometry.type==='BoxGeometry').forEach(o=>car.remove(o));
-const fz=z=>{const w=Math.max(0,(Math.abs(z)-.75)/.2);return 2.42+.2*Math.sqrt(Math.max(0,1-w*w))};
-const dark=new T.MeshPhysicalMaterial({color:0x020203,metalness:.4,roughness:.25,clearcoat:1});
-const gloss=new T.MeshStandardMaterial({color:0x08090b,metalness:.8,roughness:.18});
-const dchr=new T.MeshStandardMaterial({color:0x3a3d44,metalness:1,roughness:.2});
-const led=new T.MeshBasicMaterial({color:new T.Color(4,4,4.5)});
-const poly=a=>a.map(p=>new T.Vector2(p[0],p[1]));
-// extrude a (z,y) outline along -x so shape-x becomes world z
-function ext(sh,d,b){const g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:!!b,bevelThickness:b||0,bevelSize:b||0,bevelSegments:3});g.rotateY(-Math.PI/2);return g}
-
-function kidney(s){
- const o=[[.035,.40],[.035,.74],[.43,.76],[.37,.40]],h=[[.07,.435],[.07,.705],[.395,.72],[.34,.435]];
- const fs=new T.Shape(poly(o));fs.holes.push(new T.Path(poly(h)));
- const fr=new T.Mesh(ext(fs,.05,.008),dchr);fr.position.x=2.635;
- const rc=new T.Mesh(ext(new T.Shape(poly(h)),.03,0),dark);rc.position.x=2.628;
- const g=new T.Group();g.add(fr,rc);
- for(let i=0;i<8;i++){const b=new T.Mesh(new T.BoxGeometry(.012,.26,.012),gloss);b.position.set(2.634,.575,.09+i*.032);g.add(b)}
- g.scale.z=s;car.add(g)}
-[1,-1].forEach(kidney);
-
-// lower mesh intake, splitter, air curtains
-(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#050506';x.fillRect(0,0,64,64);x.strokeStyle='#2c3038';x.lineWidth=3;
- for(let r=0;r<3;r++)for(let q=0;q<3;q++){const cx=q*28+(r%2?14:0),cy=r*16;x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;x.lineTo(cx+10*Math.cos(a),cy+10*Math.sin(a))}x.closePath();x.stroke()}
- const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(16,4);t.anisotropy=8;
- const m=new T.Mesh(new T.PlaneGeometry(1.08,.15).rotateY(Math.PI/2),new T.MeshStandardMaterial({map:t,metalness:.6,roughness:.45}));m.position.set(2.637,.25,0);car.add(m);
- const fr=new T.Mesh(new T.BoxGeometry(.02,.17,1.12),dchr);fr.position.set(2.628,.25,0);car.add(fr);
- const sp=new T.Mesh(new T.BoxGeometry(.4,.025,1.8),gloss);sp.position.set(2.72,.11,0);car.add(sp);
- [1,-1].forEach(s=>{const a=new T.Mesh(new T.BoxGeometry(.04,.26,.14),dark);a.position.set(2.6,.26,s*.8);a.rotation.y=-s*.45;car.add(a)})})();
-
-// LED headlights: angular lens, two DRL bars, two projector eyes
-function headlight(s){const g=new T.Group();
- const sh=new T.Shape(poly([[0,-.045],[.30,-.085],[.33,-.01],[.22,.055],[0,.045]]));
- const lens=new T.Mesh(ext(sh,.04,.006),new T.MeshPhysicalMaterial({color:0x0a0c10,metalness:.3,roughness:.05,clearcoat:1}));g.add(lens);
- const bar=(w,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(.008,.011,w),led);b.position.set(.004,y,z);g.add(b)};
- bar(.26,.03,.17);bar(.2,-.03,.17);
- [.09,.17].forEach(z=>{const e=new T.Mesh(new T.CylinderGeometry(.018,.018,.012,16).rotateZ(Math.PI/2),led);e.position.set(.003,0,z);g.add(e)});
- g.position.set(2.54,.8,s*.42);g.rotation.z=.5;g.scale.z=s;car.add(g)}
-[1,-1].forEach(headlight);
-
-// roundel on the bonnet
-(()=>{const p=hoodP(.9,0),g=new T.Group();g.position.set(p.x,p.y+.006,p.z);
- [0x1c69d4,0xf4f6f8,0x1c69d4,0xf4f6f8].forEach((c,i)=>{const m=new T.Mesh(new T.CircleGeometry(.055,24,i*Math.PI/2,Math.PI/2),new T.MeshBasicMaterial({color:c}));m.rotation.x=-Math.PI/2;g.add(m)});
- const r=new T.Mesh(new T.RingGeometry(.055,.068,32),dchr);r.rotation.x=-Math.PI/2;g.add(r);g.rotation.z=-.56;car.add(g)})();
+// Wrap the fascia and lamp lenses around the corners of the body.
+const lamps = new T.MeshBasicMaterial({color:new T.Color(4.2,5,6),side:T.DoubleSide});
+const tails = new T.MeshBasicMaterial({color:new T.Color(3.1,.013,.018),side:T.DoubleSide});
+const glow = [];
+function lampGlow(pos,width,height,color) {
+  const light=new T.Sprite(new T.SpriteMaterial({
+    map:halo,color,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false
+  }));
+  light.scale.set(width,height,1);
+  light.position.copy(pos);
+  car.add(light);
+  glow.push(light);
+}
+const halo=texture(128,128,ctx=>{
+  const g=ctx.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'white');
+  g.addColorStop(.19,'rgba(255,255,255,.46)');
+  g.addColorStop(.55,'rgba(255,255,255,.10)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+});
+function setLights(on) {
+  lamps.color.setRGB(...(on?[4.2,5,6]:[.21,.25,.29]));
+  tails.color.setRGB(...(on?[3.1,.013,.018]:[.32,.002,.001]));
+  glow.forEach(sprite=>sprite.visible=on);
+}
+const meshMap=texture(128,112,ctx=>{
+  ctx.fillStyle='#030408'; ctx.fillRect(0,0,128,112);
+  ctx.strokeStyle='#32343a'; ctx.lineWidth=5;
+  for (let i=-1;i<4;i++) for(let j=-1;j<4;j++) {
+    ctx.beginPath();
+    for(let k=0;k<6;k++) {
+      const a=Math.PI*(k+.5)/3;
+      ctx.lineTo(64*i+32*(j%2)+37*Math.cos(a),56*j+37*Math.sin(a));
+    }
+    ctx.closePath();ctx.stroke();
+  }
+});
+meshMap.wrapS=meshMap.wrapT=T.RepeatWrapping;
+const honeycomb=new T.MeshStandardMaterial({map:meshMap,side:T.DoubleSide,roughness:.65});
+function face(end,z,y,offset=0) {
+  const x=2.39*end;
+  const fraction=Math.min(1,Math.abs(z)/flank(x,Math.min(y,shoulder(x)),1).z);
+  const chin=end===1?.042:.065;
+  const curve=chin*bell((y-.335)/.145)-.016*bell((y-.541)/.07);
+  return V(sweep(x,fraction)+end*(offset+curve*(1-fraction**4)*(1-smooth(.55,.68,y))),y,z);
+}
+for(const end of sides) {
+  panel(72,30,(u,v)=>{
+    const x=end*2.39;
+    const top=deck(x,u*2-1);
+    const y=mix(.143,top.y,v);
+    const z=(2*u-1)*flank(x,Math.min(y,shoulder(x)),1).z;
+    return face(end,z,y);
+  },paint);
+}
+// Triangulate in (z,y) space. Subdivide the outline so long edges follow the bumper.
+function inlay(end,s,outline,material,offset,radius=0,border=trim) {
+  const contour=[];
+  for(let i=0;i<outline.length;i++) {
+    const [z,y]=outline[i],[z2,y2]=outline[(i+1)%outline.length];
+    const count=Math.ceil(Math.hypot(z-z2,y-y2)/.046);
+    for(let j=0;j<count;j++) contour.push(new T.Vector2(mix(z,z2,j/count)*s,mix(y,y2,j/count)));
+  }
+  const mid=contour.reduce((p,v)=>p.add(v),new T.Vector2()).multiplyScalar(1/contour.length);
+  const edge=contour.map(p=>face(end,p.x,p.y,offset));
+  // A fan of short strips conforms better to the convex face than one flat extrusion.
+  const obj=panel(edge.length,9,(u,v)=>{
+    const p=mid.clone().lerp(contour[Math.round(u*edge.length)%edge.length],v);
+    return face(end,p.x,p.y,offset);
+  },material);
+  const {position,uv}=obj.geometry.attributes;
+  for(let i=0;i<position.count;i++) uv.setXY(i,position.getZ(i)*23,position.getY(i)*23);
+  if(radius) line(edge,radius,border,car,true);
+  return obj;
+}
+const nose=(z,y,d)=>face(1,z,y,d);
+const grille=[[.026,.707],[.061,.731],[.312,.728],[.372,.691],[.382,.631],
+  [.313,.222],[.263,.18],[.073,.177],[.029,.206],[.017,.511]];
+for(const s of sides) {
+  inlay(1,s,grille,honeycomb,.021,.022,black);
+  line(grille.map(([z,y])=>nose(z*s,y,.041)),.0045,darkAlloy,car,true);
+  for(let i=0;i<9;i++) {
+    const y=.234+.052*i;
+    const outer=.286+.064*i/8;
+    const p=(t,h,d)=>nose(s*mix(.045,outer,t),y+h+.008*t,d);
+    panel(10,2,(u,v)=>p(u,.019*v,.044-.01*v),trim);
+    line(sample(6,u=>p(u,.019,.034)),.0027,darkAlloy);
+  }
+  // Deep outer scoops, diagonal braces and the corner curtains.
+  inlay(1,s,[[.36,.186],[.393,.345],[.462,.439],[.756,.499],[.784,.397],
+    [.789,.23],[.738,.186]],honeycomb,.012,.012,trim);
+  inlay(1,s,[[.81,.283],[.808,.527],[.833,.558],[.852,.337],[.838,.243]],black,.014,.005);
+  for(let i=0;i<2;i++) {
+    line([[.392,.223],[.49,.253],[.705,.266],[.776,.31]].map(([z,y])=>
+      nose(s*z,y+i*.074,.039)),.014,trim);
+  }
+  line([[.458,.194],[.532,.239],[.703,.456],[.761,.49]].map(([z,y])=>nose(s*z,y,.047)),.018,black);
+  // Swept headlamp housings, two light guides and a dark upper eyebrow.
+  const lens=[[.382,.655],[.45,.689],[.68,.692],[.881,.681],[.881,.594],
+    [.739,.566],[.525,.552],[.432,.578]];
+  inlay(1,s,lens,glass,.015,.006,black);
+  const eye=(z,y,d=.033)=>nose(s*z,y,d);
+  for(const z of [.513,.67]) {
+    const bulb=eye(z,.631,.027);
+    oval(bulb.x,bulb.y,bulb.z,.014,.026,.034,darkAlloy);
+    oval(bulb.x+.01,bulb.y,bulb.z,.011,.021,.026,glass);
+    const shift=z>.6?.009:0;
+    line([eye(z-.073,.638+shift),eye(z-.035,.585+shift),
+      eye(z+.019,.585+shift),eye(z+.064,.628+shift)],.009,lamps);
+    line([eye(z-.028,.632+shift,.049),eye(z+.018,.632+shift,.049)],.005,lamps);
+    lampGlow(eye(z,.612,.069),.5,.21,0xb6dcff);
+  }
+  line([eye(.407,.66),eye(.534,.672),eye(.684,.674),eye(.808,.673)],.005,alloy);
+  // Give the corner a continuous side return.
+  panel(20,5,(u,v)=>{
+    const p=flank(mix(2.39,1.9,u),.674+.094*u-(1-u)*v*.075,s,.003);
+    return p;
+  },glass);
+}
+const emblem=mesh(new T.PlaneGeometry(.115,.038),mBadge,car,nose(.207,.601,.054));
+emblem.rotation.y=Math.PI/2;
+panel(60,4,(u,v)=>V(2.455-.25*Math.abs(2*u-1)**3-.21*v,.112+.014*v,.877*(2*u-1)),trim);
+line(sample(40,u=>V(2.455-.25*Math.abs(2*u-1)**3,.116,.877*(2*u-1))),.017,black);

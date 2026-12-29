@@ -1,5 +1,4 @@
 // TIRES: lathe-profiled rubber (rim protector, bulged sidewall, rounded shoulder), procedural tread + sidewall lettering
-// Replaces the placeholder cylinder tires made in car.js
 (()=>{
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 // height map (light = raised) -> normal map
@@ -20,7 +19,7 @@ const slot=(x,a,b,w,c)=>{t.strokeStyle=c||'#000';t.lineWidth=w;[0,-256].forEach(
 [[40,0,.23],[168,0,.23],[90,.23,.40],[218,.23,.40],[60,.60,.77],[188,.60,.77],[120,.77,1],[248,.77,1]].forEach(s=>slot(s[0],s[1],s[2],12));
 [[104,0,.23],[232,0,.23],[154,.23,.40],[26,.23,.40],[30,.40,.60],[100,.40,.60],[170,.40,.60],[240,.40,.60],[124,.60,.77],[252,.60,.77],[184,.77,1],[56,.77,1]].forEach(s=>slot(s[0],s[1],s[2],3,'#666'));
 for(let i=0;i<2500;i++){t.fillStyle='rgba(0,0,0,.10)';t.fillRect(Math.random()*256,Math.random()*512,2,2)}
-const trM=new T.MeshStandardMaterial({color:0x1a1a1a,roughness:.92,map:tex(tc,56,true),normalMap:tex(hNormal(tc,1.6),56),side:T.DoubleSide,envMapIntensity:.4});
+const trM=new T.MeshStandardMaterial({color:0x050506,roughness:.92,map:tex(tc,56,true),normalMap:tex(hNormal(tc,1.6),56),side:T.DoubleSide,envMapIntensity:.4});
 
 // sidewall: embossed lettering, rings, radial ticks (4096 around x 256 radial; top = bead, bottom = shoulder)
 const sc2=cvs(4096,256),s=sc2.getContext('2d');s.fillStyle='#0b0b0c';s.fillRect(0,0,4096,256);
@@ -30,17 +29,20 @@ s.fillStyle='#34363a';s.textBaseline='middle';
 const txt=(str,x,y,px,sp)=>{s.font='bold '+px+'px Arial, Helvetica, sans-serif';if('letterSpacing' in s)s.letterSpacing=sp+'px';s.fillText(str,x,y)};
 txt('PERFORMANCE SPORT',180,188,58,6);txt('255/35 ZR19  96Y  XL',1500,188,56,3);txt('TUBELESS  RADIAL',2600,188,54,5);
 txt('TREADWEAR 300  TRACTION AA  TEMPERATURE A',1000,156,26,3);txt('MADE FOR HIGH SPEED',3100,156,26,4);
-const swM=new T.MeshStandardMaterial({color:0xffffff,roughness:.78,map:tex(sc2,1,true),normalMap:tex(hNormal(sc2,6),1),side:T.DoubleSide,envMapIntensity:.5});
+const swM=new T.MeshStandardMaterial({color:0xbbbbbb,roughness:.87,map:tex(sc2,1,true),normalMap:tex(hNormal(sc2,6),1),side:T.DoubleSide,envMapIntensity:.5});
 
 // profiles in (radius, axial): rim protector ridge, bulged sidewall, rounded shoulder
 const SW=[[.411,.162],[.404,.169],[.398,.173],[.375,.177],[.350,.173],[.333,.170],[.328,.177],[.316,.178],[.306,.172],[.298,.128]];
 const R=[[.411,.162],[.4165,.150],[.4192,.135],[.42,.118]];
 const desc=[...R,...R.map(p=>[p[0],-p[1]]).reverse()];
 const lathe=(p,n)=>new T.LatheGeometry(p,n).rotateX(Math.PI/2);
-const gT=lathe(resamp(desc.slice().reverse(),96),512),gO=lathe(resamp(SW,40),256),gI=lathe(resamp(SW.map(p=>[p[0],-p[1]]).reverse(),40),256);
+const gT=lathe(resamp(desc.slice().reverse(),44),128),gO=lathe(resamp(SW,22),128),gI=lathe(resamp(SW.map(p=>[p[0],-p[1]]).reverse(),22),128);
 const tire=new T.Group();tire.add(new T.Mesh(gT,trM),new T.Mesh(gO,swM),new T.Mesh(gI,swM));
 
-// fit to the four wheels: lettering faces outward, rear tires slightly wider
-wheels.forEach(w=>{const g=w.parent;w.remove(w.children[0]);const k=tire.clone();
- if(g.position.z<0)k.rotation.y=Math.PI;if(g.position.x<0)k.scale.z=1.06;w.add(k)});
+// Each upright has already oriented its local +Z outwards.
+wheels.forEach(w=>{
+ const k=tire.clone();
+ if(w.parent.position.x<0)k.scale.z=1.06;
+ w.add(k);
+});
 })();
