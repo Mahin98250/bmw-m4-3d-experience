@@ -1,57 +1,125 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BMW M4 — Born on the Track</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#07090d;--fg:#f2f4f7;--mut:#9aa4b2;--b1:#81c4ff;--b2:#1c69d4;--rd:#e7222e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;margin:0}
-html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-#load{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;font:700 1rem 'Barlow Condensed',sans-serif;letter-spacing:.4em;transition:opacity .8s}
-.mbar{display:flex;height:4px;width:120px;margin:0 auto 14px}.mbar i{flex:1}.mbar i:nth-child(1){background:var(--b1)}.mbar i:nth-child(2){background:var(--b2)}.mbar i:nth-child(3){background:var(--rd)}
-nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;font:700 1.1rem 'Barlow Condensed',sans-serif;letter-spacing:.3em}
-nav small{font-weight:500;color:var(--mut);letter-spacing:.2em}
-#dots{position:fixed;right:3vw;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
-#dots b{width:6px;height:6px;border-radius:50%;background:#fff3;transition:.4s}#dots b.on{background:var(--b1);height:26px;border-radius:4px}
-main{position:relative;z-index:2}
-section{min-height:100vh;display:flex;align-items:center;padding:0 8vw}
-section.r{justify-content:flex-end;text-align:right}
-.c{max-width:540px;opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.7,.2,1)}
-section.in .c{opacity:1;transform:none}
-.k{font:600 .85rem 'Barlow Condensed',sans-serif;letter-spacing:.35em;color:var(--b1);margin-bottom:14px}
-h1,h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:.01em}
-h1{font-size:clamp(3rem,9vw,7rem)}h2{font-size:clamp(2.4rem,6vw,4.5rem)}
-h1 span,h2 span{background:linear-gradient(90deg,var(--b1),var(--b2) 55%,var(--rd));-webkit-background-clip:text;background-clip:text;color:transparent}
-p{color:var(--mut);line-height:1.7;margin-top:18px;font-size:1.05rem}
-.st{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}.r .st{justify-content:flex-end}
-.st div{font:800 2.6rem 'Barlow Condensed',sans-serif}.st small{display:block;font:500 .7rem Inter,sans-serif;letter-spacing:.2em;color:var(--mut)}
-.btn{display:inline-block;margin-top:30px;padding:16px 34px;border:0;border-radius:2px;color:#fff;font:700 1rem 'Barlow Condensed',sans-serif;letter-spacing:.25em;background:linear-gradient(90deg,var(--b2),var(--rd));cursor:pointer}
-.cue{position:absolute;bottom:4vh;left:50%;translate:-50% 0;font-size:.7rem;letter-spacing:.3em;color:var(--mut)}
-footer{position:relative;z-index:2;text-align:center;color:#6b7482;font-size:.7rem;padding:30px}
-@media(max-width:700px){section,section.r{justify-content:flex-start;text-align:left;align-items:flex-end;padding-bottom:12vh}.r .st{justify-content:flex-start}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e12">
+  <title>BMW M4 Competition | 3D Studio</title>
+  <meta name="description" content="Explore a BMW M4 Competition concept in 3D. Rotate the car, try five paint finishes and switch on the lights.">
+  <link rel="icon" href="assets/bmw.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="load"><div><div class="mbar"><i></i><i></i><i></i></div>LOADING</div></div>
-<nav><span>M4</span><small>COMPETITION</small></nav>
-<div id="dots"><b class="on"></b><b></b><b></b><b></b><b></b></div>
-<canvas id="gl"></canvas>
-<main>
-<section class="in" data-i="0"><div class="c"><div class="k">BMW M4 COMPETITION</div><h1>Born on the track.<br><span>Built for the road.</span></h1><p>Scroll to begin the drive.</p></div><div class="cue">SCROLL ↓</div></section>
-<section class="r" data-i="1"><div class="c"><div class="k">01 — DESIGN</div><h2>Every line, <span>a decision.</span></h2><p>Sculpted by airflow. A long hood, a wide stance and a muscular silhouette that looks fast standing still.</p></div></section>
-<section data-i="2"><div class="c"><div class="k">02 — POWER</div><h2>Six cylinders. <span>Zero compromise.</span></h2><p>A twin-turbocharged 3.0-litre inline-six that pulls hard from idle to redline.</p><div class="st"><div>503<small>HORSEPOWER</small></div><div>650<small>NEWTON-METRES</small></div><div>3.0L<small>TWIN-TURBO I6</small></div></div></div></section>
-<section class="r" data-i="3"><div class="c"><div class="k">03 — SPEED</div><h2>0–100 km/h <span>in 3.5 s.</span></h2><p>All-wheel grip, rear-biased character. The road becomes a blur; the car stays composed.</p></div></section>
-<section data-i="4"><div class="c"><div class="k">04 — DRIVE</div><h2>The ultimate <span>driving machine.</span></h2><p>Feel it for yourself.</p><button class="btn">BOOK A TEST DRIVE</button></div></section>
-</main>
-<footer>Concept advertisement. Not an official BMW AG website. BMW and M are trademarks of BMW AG.</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/car.js"></script>
-<script src="js/hood.js"></script>
-<script src="js/main.js"></script>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h11m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+    <symbol id="spin" viewBox="0 0 24 24"><path d="M7 18c-3-.8-5-2-5-4 0-2.7 4.5-5 10-5s10 2.3 10 5-4.5 5-10 5m3-3-3 3 3 3M7 6l2-2h6l2 2"/></symbol>
+    <symbol id="light" viewBox="0 0 24 24"><path d="M13 5c-2 2-2 12 0 14 6 0 9-3 9-7s-3-7-9-7Zm-5 2L2 9m6 2-6 2m6 2-6 2"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.4 8.4 0 1 1 .5 6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="scroll" viewBox="0 0 22 30"><rect x="3" y="2" width="16" height="25" rx="8"/><path d="M11 8v5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
+  <div class="stage" id="stage">
+    <div class="wall"></div><div class="ground"></div><div class="grain"></div>
+    <canvas id="gl" aria-label="BMW M4 in a studio"></canvas>
+    <canvas id="angles" hidden aria-label="BMW M4 in a studio"></canvas>
+    <div id="fallback" hidden>
+      <img src="assets/m4.webp" loading="lazy" alt="BMW M4 Competition in São Paulo Yellow">
+      <p>3D unavailable. <button type="button" id="retry">Try again</button></p>
+    </div>
+    <div id="loading" role="status"><span class="stripes"></span>Loading 3D model</div>
+  </div>
+  <header>
+    <a class="brand" href="#overview" aria-label="BMW M overview">
+      <img src="assets/bmw.svg" width="44" height="44" alt="BMW">
+      <span class="separator"></span>
+      <svg class="m" viewBox="0 0 85 32" aria-label="M" role="img"><path fill="#64c5f5" d="M0 32 15 0h10L10 32z"/><path fill="#1751be" d="M11 32 26 0h10L21 32z"/><path fill="#ec163b" d="M22 32 37 0h10L32 32z"/><path fill="currentColor" d="M33 32 48 0h13l2 17L73 0h12v32H75V14L64 32h-9l-2-18-9 18z"/></svg>
+    </a>
+    <nav aria-label="Explore the M4">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#design">Design</a>
+      <a href="#power">Power</a>
+      <a href="#dynamics">Dynamics</a>
+    </nav>
+    <a href="#studio" class="studio-button"><svg><use href="#sliders"/></svg>Configure</a>
+    <a href="#overview" class="exit"><svg><use href="#close"/></svg>Exit studio</a>
+  </header>
+  <main>
+    <section id="overview" class="current">
+      <div class="copy hero">
+        <span class="eyebrow">The</span>
+        <h1>M4</h1>
+        <div class="edition"><span class="stripes"></span>Competition</div>
+      </div>
+    </section>
+    <section id="design">
+      <div class="copy">
+        <div class="eyebrow">Design</div>
+        <h2>The coupé silhouette</h2>
+        <p>Follow the roofline from the long bonnet to the raised boot lip. The rear arches flare out over the wheels.</p>
+      </div>
+    </section>
+    <section id="power">
+      <div class="copy">
+        <div class="eyebrow">Power</div>
+        <h2>Inline six</h2>
+        <p>Two turbochargers feed a 3.0-litre straight-six. The tall kidney grilles channel air towards the cooling system.</p>
+      </div>
+    </section>
+    <section id="dynamics">
+      <div class="copy">
+        <div class="eyebrow">Dynamics</div>
+        <h2>M xDrive</h2>
+        <p>Power goes to the rear wheels first. As grip changes, the front axle takes a share of the torque.</p>
+      </div>
+    </section>
+    <section id="studio" inert>
+      <div class="copy">
+        <div class="eyebrow">M4 Competition</div>
+        <h2>Studio</h2>
+      </div>
+      <div class="turn" role="slider" tabindex="0" aria-label="Rotate car" aria-valuemin="0" aria-valuemax="359" aria-valuenow="40" aria-describedby="dragHelp"></div>
+      <p id="dragHelp"><svg><use href="#spin"/></svg>Drag to rotate</p>
+      <div class="angles" role="group" aria-label="Camera angle">
+        <button data-angle="0">Front</button>
+        <button data-angle="90">Side</button>
+        <button data-angle="180">Rear</button>
+        <button id="resetView" title="Reset view" aria-label="Reset camera"><svg><use href="#reset"/></svg></button>
+      </div>
+      <small>Independent concept. Not affiliated with BMW AG.</small>
+    </section>
+  </main>
+  <div class="overlay">
+    <dl class="stats" aria-label="M4 Competition M xDrive specifications">
+      <div><dt>Power</dt><dd>503 <span>hp</span></dd></div>
+      <div><dt>Torque</dt><dd>650 <span>Nm</span></dd></div>
+      <div><dt>0–100 km/h</dt><dd>3.5 <span>s</span></dd></div>
+    </dl>
+    <div class="paint" role="group" aria-label="Exterior paint">
+      <output id="paintName" aria-live="polite">São Paulo Yellow</output>
+      <div class="swatches">
+        <button data-color="#def226" aria-label="São Paulo Yellow" title="São Paulo Yellow" aria-pressed="true"></button>
+        <button data-color="#1854bc" aria-label="Portimao Blue" title="Portimao Blue" aria-pressed="false"></button>
+        <button data-color="#cf2628" aria-label="Toronto Red" title="Toronto Red" aria-pressed="false"></button>
+        <button data-color="#e5e6e6" aria-label="Alpine White" title="Alpine White" aria-pressed="false"></button>
+        <button data-color="#181a20" aria-label="Black Sapphire" title="Black Sapphire" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="bottom">
+      <a class="next" href="#design"><svg><use href="#scroll"/></svg><span>Scroll to explore</span></a>
+      <div class="tools">
+        <button id="lights" title="Headlights" aria-label="Headlights" aria-pressed="true"><svg><use href="#light"/></svg></button>
+        <button id="fullscreen" title="Full screen" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <noscript>
+    <style>#loading,.paint,.tools,.studio-button,.next,nav,section:not(.current){display:none}</style>
+    <a href="assets/m4.webp">View the M4 image</a>
+  </noscript>
+  <script src="js/parts.js"></script>
+  <script src="js/frames.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
